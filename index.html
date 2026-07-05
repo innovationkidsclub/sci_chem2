@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no">
+<title>นักสืบจิ๋ว แยกสารผสม | ป.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --pink:#ff5e8a; --pink-d:#e04371;
+    --yellow:#ffd23f; --yellow-d:#f2b705;
+    --green:#4CD787; --green-d:#2fae67;
+    --blue:#4cc9f0; --blue-d:#2ba6cf;
+    --orange:#ff9f45; --orange-d:#f07f1a;
+    --purple:#b388ff; --purple-d:#8c5cf0;
+    --ink:#2c2450; --card:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;width:100%;overflow:hidden;}
+  body{
+    font-family:'Prompt',sans-serif; color:var(--ink);
+    background:linear-gradient(160deg,#bfe9ff 0%, #eaf7ff 45%, #fff6d9 100%);
+    position:relative;
+  }
+  #app{position:relative;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:3vh 4vw;text-align:center;}
+  .screen.active{display:flex;}
+
+  /* decorative floaters */
+  .floaty{position:fixed;font-size:min(6vw,52px);opacity:.85;animation:float 6s ease-in-out infinite;pointer-events:none;z-index:0;filter:drop-shadow(0 6px 6px rgba(0,0,0,.08));}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-4deg);}50%{transform:translateY(-22px) rotate(4deg);}}
+
+  h1,h2,h3{font-family:'Prompt',sans-serif;margin:0;font-weight:800;}
+  .btn-big{
+    font-family:'Prompt',sans-serif;font-weight:800;font-size:clamp(20px,2.6vw,32px);
+    color:#fff;background:linear-gradient(180deg,var(--pink),var(--pink-d));
+    border:none;border-radius:100px;padding:1.1em 2.2em;cursor:pointer;
+    box-shadow:0 10px 0 #a4285a, 0 16px 26px rgba(0,0,0,.18);
+    transition:transform .08s ease;
+  }
+  .btn-big:active{transform:translateY(8px);box-shadow:0 2px 0 #a4285a;}
+  .btn-flat{
+    font-family:'Prompt',sans-serif;font-weight:700;font-size:clamp(15px,1.6vw,20px);
+    color:var(--ink);background:#fff;border:3px solid #e2e2f5;border-radius:60px;
+    padding:.7em 1.6em;cursor:pointer;box-shadow:0 5px 0 #d8d8ea;
+  }
+  .btn-flat:active{transform:translateY(4px);box-shadow:none;}
+
+  /* footer credit - always visible */
+  .credit{
+    position:fixed;left:0;right:0;bottom:10px;text-align:center;z-index:50;
+    font-size:clamp(11px,1.1vw,15px);font-weight:600;color:#6b6390;
+    display:flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .credit .dot{width:6px;height:6px;background:var(--purple);border-radius:50%;}
+
+  .fullscreen-btn{
+    position:fixed;top:16px;right:16px;z-index:60;background:#fff;border:3px solid #e2e2f5;
+    border-radius:50%;width:56px;height:56px;font-size:24px;cursor:pointer;
+    box-shadow:0 5px 0 #d8d8ea;display:flex;align-items:center;justify-content:center;
+  }
+  .fullscreen-btn:active{transform:translateY(3px);box-shadow:none;}
+
+  /* ---- START ---- */
+  #screen-start{gap:2vh;}
+  .mascot-big{font-size:clamp(70px,12vw,140px);animation:float 4s ease-in-out infinite;filter:drop-shadow(0 12px 10px rgba(0,0,0,.15));}
+  .title-hero{font-size:clamp(30px,6.5vw,66px);line-height:1.15;color:var(--ink);}
+  .title-hero .rainbow{
+    background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow),var(--green),var(--blue),var(--purple));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .subtitle-kid{font-size:clamp(16px,2.2vw,26px);color:#5a527a;max-width:70vw;font-weight:500;}
+
+  /* ---- MAP ---- */
+  #screen-map{gap:2.4vh;width:100%;}
+  .map-title{font-size:clamp(24px,4vw,42px);}
+  .stage-row{display:flex;gap:min(3vw,32px);justify-content:center;flex-wrap:wrap;max-width:92vw;}
+  .stage-card{
+    width:clamp(120px,15vw,190px); background:var(--card); border-radius:32px;
+    padding:16px 10px 14px; cursor:pointer; border:6px solid transparent;
+    box-shadow:0 10px 0 rgba(0,0,0,.08), 0 16px 24px rgba(0,0,0,.10);
+    transition:transform .12s ease;
+  }
+  .stage-card:active{transform:scale(.95);}
+  .stage-card.locked{opacity:.45;cursor:not-allowed;filter:grayscale(.5);}
+  .stage-card .emoji-ic{font-size:clamp(40px,6vw,64px);display:block;}
+  .stage-card b{display:block;font-size:clamp(13px,1.4vw,17px);margin-top:6px;}
+  .stage-stars{font-size:clamp(16px,1.8vw,22px);color:#e5e5ef;letter-spacing:2px;margin-top:4px;}
+  .stage-stars .on{color:var(--yellow-d);}
+
+  /* ---- LEVEL ---- */
+  #screen-level{gap:1.6vh;width:100%;height:100%;justify-content:flex-start;padding-top:2.2vh;}
+  .lvl-topbar{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;padding:0 2vw;}
+  .lvl-chip{
+    background:#fff;border-radius:60px;padding:8px 20px;font-weight:700;
+    font-size:clamp(14px,1.6vw,20px);box-shadow:0 5px 0 #e2e2f5;
+  }
+  .stage-progress{display:flex;gap:6px;}
+  .prog-dot{width:14px;height:14px;border-radius:50%;background:#e2e2f5;}
+  .prog-dot.done{background:var(--green);}
+  .prog-dot.current{background:var(--blue);box-shadow:0 0 0 4px rgba(76,201,240,.3);}
+
+  .mission-card{
+    background:var(--card);border-radius:40px;width:min(94vw,900px);
+    padding:2.2vh 3vw 2.6vh; box-shadow:0 18px 0 rgba(0,0,0,.06), 0 26px 40px rgba(0,0,0,.12);
+    display:flex;flex-direction:column;align-items:center;gap:1.4vh;
+    flex:1; min-height:0; justify-content:space-between;
+  }
+  .mission-desc{font-size:clamp(15px,1.9vw,22px);font-weight:500;color:#4a4468;max-width:80%;}
+
+  .mix-stage{
+    position:relative;width:100%;max-width:560px;height:min(24vh,220px);
+    background:linear-gradient(180deg,#f4f8ff,#e8f0ff);border-radius:28px;
+    border:4px dashed #cdd8f5; overflow:hidden;
+  }
+  .mix-stage.liquidbg{background:linear-gradient(180deg,#e8f8ff,#bfe9fb);border-color:#8fd3ec;}
+  .mix-item{position:absolute;font-size:clamp(24px,3.6vw,40px);animation:jiggle 2.6s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));}
+  .mix-item.dotshape{border-radius:50%;}
+  .mix-item.sqshape{border-radius:6px;}
+  @keyframes jiggle{0%,100%{transform:translateY(0) rotate(var(--r,0deg));}50%{transform:translateY(-6px) rotate(var(--r,0deg));}}
+  .mix-item.gone{animation:none;transition:all .7s cubic-bezier(.3,.9,.4,1);opacity:0;transform:translateY(-70px) scale(.5) !important;}
+  .mix-item.happy{animation:jiggle 2.6s ease-in-out infinite, glowpulse 1s ease-in-out infinite;}
+  @keyframes glowpulse{0%,100%{filter:drop-shadow(0 0 0 rgba(76,215,135,0));}50%{filter:drop-shadow(0 0 10px rgba(76,215,135,.9));}}
+
+  .mascot-row{display:flex;align-items:center;gap:14px;width:100%;max-width:640px;}
+  .mascot-face{
+    flex-shrink:0;font-size:clamp(36px,5vw,54px);
+    background:linear-gradient(160deg,#fff,#eef3ff);border-radius:50%;
+    width:clamp(56px,7vw,78px);height:clamp(56px,7vw,78px);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 5px 0 #dfe4f7;
+  }
+  .bubble{
+    flex:1;background:#f4f6ff;border-radius:22px 22px 22px 4px;padding:12px 18px;
+    font-size:clamp(14px,1.8vw,20px);font-weight:600;color:var(--ink);
+  }
+  .bubble.ok{background:#e4fbee;color:#1f8a4c;}
+  .bubble.warn{background:#fff2df;color:#c17a12;}
+
+  .tool-row{display:flex;gap:min(4vw,28px);justify-content:center;flex-wrap:wrap;width:100%;}
+  .tool-btn{
+    background:var(--card);border-radius:28px;padding:1.2vh 1.6vw;min-width:clamp(90px,10vw,130px);
+    cursor:pointer;border:5px solid #eef0fb;
+    box-shadow:0 8px 0 #e2e2f5, 0 12px 18px rgba(0,0,0,.08);
+    transition:transform .1s ease;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+  }
+  .tool-btn:active{transform:translateY(6px);box-shadow:0 2px 0 #e2e2f5;}
+  .tool-btn .tic{font-size:clamp(30px,4vw,48px);}
+  .tool-btn .tnm{font-size:clamp(12px,1.4vw,17px);font-weight:700;}
+  .tool-btn.wrong{animation:wobble .4s ease;border-color:var(--pink);}
+  .tool-btn.picked{border-color:var(--green);}
+  @keyframes wobble{0%,100%{transform:translateX(0);}25%{transform:translateX(-8px);}75%{transform:translateX(8px);}}
+
+  /* confetti */
+  .confetti-piece{position:fixed;top:-30px;font-size:26px;z-index:80;animation:fall linear forwards;}
+  @keyframes fall{to{transform:translateY(110vh) rotate(400deg);opacity:.2;}}
+
+  /* result overlay */
+  .overlay{position:fixed;inset:0;background:rgba(255,255,255,.5);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:70;}
+  .overlay.active{display:flex;}
+  .result-box{
+    background:#fff;border-radius:40px;padding:5vh 5vw;max-width:520px;width:90vw;text-align:center;
+    box-shadow:0 30px 60px rgba(0,0,0,.22);
+  }
+  .result-stars{font-size:clamp(36px,6vw,64px);letter-spacing:.2em;color:#e5e5ef;margin:1vh 0;}
+  .result-stars .on{color:var(--yellow-d);text-shadow:0 0 20px rgba(242,183,5,.5);}
+  .result-title{font-size:clamp(22px,3.6vw,36px);}
+  .result-msg{font-size:clamp(14px,1.8vw,20px);color:#5a527a;margin:1.6vh 0 2.4vh;font-weight:500;}
+
+  /* final */
+  #screen-final{gap:2vh;}
+  .trophy{font-size:clamp(90px,14vw,160px);animation:float 3.4s ease-in-out infinite;filter:drop-shadow(0 14px 12px rgba(0,0,0,.2));}
+</style>
+</head>
+<body>
+
+<div class="floaty" style="top:6%;left:5%;">⭐</div>
+<div class="floaty" style="top:14%;right:8%;animation-delay:1s;">🫧</div>
+<div class="floaty" style="bottom:16%;left:8%;animation-delay:2s;">🌈</div>
+<div class="floaty" style="bottom:10%;right:6%;animation-delay:1.6s;">✨</div>
+
+<button class="fullscreen-btn" onclick="toggleFullscreen()" title="เต็มจอสำหรับทีวี">⛶</button>
+
+<div id="app">
+
+  <!-- START -->
+  <div class="screen active" id="screen-start">
+    <div class="mascot-big">🔎🤖</div>
+    <h1 class="title-hero">นักสืบจิ๋ว<br><span class="rainbow">แยกสารผสม</span></h1>
+    <p class="subtitle-kid">มาเป็นนักสืบตัวเก่ง ช่วยแยกของผสมสนุก ๆ กับเพื่อนบอทน้อยกันเถอะ!</p>
+    <button class="btn-big" onclick="goMap()">🚀 เริ่มเล่นเลย</button>
+  </div>
+
+  <!-- MAP -->
+  <div class="screen" id="screen-map">
+    <h2 class="map-title">🗺️ เลือกด่านที่จะเล่น</h2>
+    <div class="stage-row" id="stageRow"></div>
+    <button class="btn-flat" style="margin-top:2.4vh;" onclick="goStart()">← กลับหน้าแรก</button>
+  </div>
+
+  <!-- LEVEL -->
+  <div class="screen" id="screen-level">
+    <div class="lvl-topbar">
+      <div class="lvl-chip" id="lvlChip">ด่าน 1</div>
+      <div class="stage-progress" id="progressDots"></div>
+    </div>
+    <div class="mission-card">
+      <div>
+        <h2 id="lvlTitle" style="font-size:clamp(20px,3vw,32px);"></h2>
+        <p class="mission-desc" id="lvlDesc"></p>
+      </div>
+      <div class="mix-stage" id="mixStage"></div>
+      <div class="mascot-row">
+        <div class="mascot-face">🤖</div>
+        <div class="bubble" id="bubbleText">มาช่วยกันแยกของนี้กันเถอะ!</div>
+      </div>
+      <div class="tool-row" id="toolRow"></div>
+    </div>
+    <button class="btn-flat" style="margin-top:1.4vh;" onclick="goMap()">← กลับแผนที่</button>
+  </div>
+
+  <!-- FINAL -->
+  <div class="screen" id="screen-final">
+    <div class="trophy">🏆</div>
+    <h1 class="title-hero">เก่งที่สุด<br><span class="rainbow">นักสืบจิ๋ว!</span></h1>
+    <p class="subtitle-kid" id="finalMsg"></p>
+    <button class="btn-big" onclick="goMap()">🔁 เล่นอีกครั้ง</button>
+  </div>
+
+</div>
+
+<div class="overlay" id="resultOverlay">
+  <div class="result-box">
+    <div class="result-stars" id="resultStars">★★★</div>
+    <h2 class="result-title" id="resultTitle">เก่งมาก!</h2>
+    <p class="result-msg" id="resultMsg"></p>
+    <button class="btn-big" id="resultNextBtn" onclick="nextLevel()">ไปต่อ →</button>
+  </div>
+</div>
+
+<div class="credit">
+  <span class="dot"></span>
+  สร้างสรรค์โดย Innovation Kids Club
+  <span class="dot"></span>
+</div>
+
+<script>
+/* =====================================================
+   นักสืบจิ๋ว แยกสารผสม (ป.3) — Innovation Kids Club
+   เกมเว็บเดี่ยว สีสันสดใส เต็มจอสำหรับทีวีในห้องเรียน
+   ===================================================== */
+
+function toggleFullscreen(){
+  if(!document.fullscreenElement){
+    document.documentElement.requestFullscreen().catch(()=>{});
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+const LEVELS = [
+  {
+    id:1, color:'pink', emojiIc:'🖐️', title:'ถั่วแดงปนเมล็ดข้าวโพด', theme:'การหยิบออก',
+    desc:'คุณยายทำถั่วแดงกับเมล็ดข้าวโพดหกปนกัน ช่วยหยิบแยกหน่อยได้ไหม?',
+    items:[
+      {id:'bean', emoji:'🫘', count:8, remove:false},
+      {id:'corn', emoji:'🌽', count:5, remove:true}
+    ],
+    tools:[
+      {id:'pick', ic:'🖐️', name:'มือหยิบ', correct:true},
+      {id:'magnet', ic:'🧲', name:'แม่เหล็ก', correct:false, msg:'ถั่วกับข้าวโพดไม่ใช่โลหะนะ แม่เหล็กดูดไม่ติดหรอก'},
+      {id:'sieve', ic:'🕸️', name:'ตะแกรง', correct:false, msg:'ถั่วกับข้าวโพดตัวใหญ่พอ ๆ กัน ร่อนไม่ค่อยได้ผลนะ'}
+    ],
+    success:'เก่งมาก! เมื่อของสองอย่างมีขนาดใหญ่ต่างกันชัดเจน เราหยิบแยกด้วยมือได้เลย 👍'
+  },
+  {
+    id:2, color:'blue', emojiIc:'🕸️', title:'ทรายปนก้อนหิน', theme:'การร่อน',
+    desc:'กองทรายในสวนมีก้อนหินก้อนโต ๆ ปนอยู่ ใช้อะไรแยกได้เร็วที่สุดนะ?',
+    items:[
+      {id:'sand', color:'#e3c98a', shape:'dot', size:14, count:16, remove:false},
+      {id:'rock', color:'#9aa4b2', shape:'dot', size:34, count:5, remove:true}
+    ],
+    tools:[
+      {id:'sieve', ic:'🕸️', name:'ตะแกรง', correct:true},
+      {id:'pick', ic:'🖐️', name:'มือหยิบ', correct:false, msg:'เม็ดทรายเยอะมาก หยิบทีละเม็ดคงนานเกินไปนะ'},
+      {id:'magnet', ic:'🧲', name:'แม่เหล็ก', correct:false, msg:'ทรายกับก้อนหินไม่ใช่โลหะ แม่เหล็กช่วยไม่ได้'}
+    ],
+    success:'เยี่ยม! ตะแกรงมีรูเล็ก ๆ ทรายลอดผ่านไปได้ แต่ก้อนหินตัวโตติดค้างอยู่ข้างบน นี่คือ "การร่อน" 🕸️'
+  },
+  {
+    id:3, color:'green', emojiIc:'🧲', title:'ผงเหล็กในกองทราย', theme:'แม่เหล็กดึงดูด',
+    desc:'มีผงเหล็กเล็ก ๆ ตกลงไปปนกับทรายในห้องแล็บ ต้องใช้เครื่องมือพิเศษช่วยแยก!',
+    items:[
+      {id:'sand2', color:'#e3c98a', shape:'dot', size:14, count:16, remove:false},
+      {id:'iron', color:'#5b6270', shape:'sq', size:14, count:8, remove:true}
+    ],
+    tools:[
+      {id:'magnet', ic:'🧲', name:'แม่เหล็ก', correct:true},
+      {id:'pick', ic:'🖐️', name:'มือหยิบ', correct:false, msg:'ผงเหล็กเล็กจิ๋วมาก หยิบด้วยมือยากมากเลยนะ'},
+      {id:'sieve', ic:'🕸️', name:'ตะแกรง', correct:false, msg:'ผงเหล็กกับทรายตัวเล็กใกล้เคียงกัน ร่อนแยกไม่ค่อยออก'}
+    ],
+    success:'สุดยอด! ผงเหล็กถูกแม่เหล็กดูดติดออกมาได้เลย เพราะเหล็กมีสมบัติพิเศษที่แม่เหล็กดึงดูดได้ 🧲✨'
+  },
+  {
+    id:4, color:'orange', emojiIc:'🥤', title:'น้ำใสมีตะกอนนอนก้น', theme:'การรินออก',
+    desc:'แก้วน้ำนี้ตั้งทิ้งไว้จนตะกอนดินจมลงก้นแก้วแล้ว ทำยังไงให้ได้น้ำใส ๆ ด้านบน?',
+    liquid:true, liquidName:'น้ำใส',
+    items:[
+      {id:'mud', color:'#7a5230', shape:'dot', size:10, count:10, remove:true, atBottom:true}
+    ],
+    tools:[
+      {id:'decant', ic:'🥤', name:'เอียงริน', correct:true},
+      {id:'magnet', ic:'🧲', name:'แม่เหล็ก', correct:false, msg:'ตะกอนดินไม่ใช่โลหะ แม่เหล็กช่วยไม่ได้จ้า'},
+      {id:'pick', ic:'🖐️', name:'มือหยิบ', correct:false, msg:'ตะกอนอยู่ในน้ำ หยิบด้วยมือเลอะเทอะแน่ ๆ เลย'}
+    ],
+    success:'เก่งมาก! ค่อย ๆ เอียงแก้วรินน้ำใสด้านบนออก ตะกอนหนัก ๆ ก็ยังอยู่ก้นแก้วเหมือนเดิม นี่คือ "การรินออก" 🥤'
+  },
+  {
+    id:5, color:'purple', emojiIc:'⏳', title:'น้ำขุ่นปนทรายละเอียด', theme:'การกรอง',
+    desc:'น้ำในขวดนี้ขุ่นมาก เพราะมีทรายละเอียดจิ๋ว ๆ ปนอยู่ทั่วทั้งขวด!',
+    liquid:true, liquidName:'น้ำ',
+    items:[
+      {id:'finesand', color:'#dcbd7f', shape:'dot', size:9, count:16, remove:true}
+    ],
+    tools:[
+      {id:'filter', ic:'⏳', name:'กรวยกรอง', correct:true},
+      {id:'decant', ic:'🥤', name:'เอียงริน', correct:false, msg:'ทรายละเอียดจิ๋วมาก รินเฉย ๆ ทรายจะไหลตามน้ำออกมาด้วยนะ'},
+      {id:'sieve', ic:'🕸️', name:'ตะแกรง', correct:false, msg:'รูตะแกรงใหญ่เกินไป ทรายละเอียดจะลอดผ่านไปกับน้ำหมดเลย'}
+    ],
+    success:'ยอดเยี่ยม! กระดาษกรองมีรูเล็กจิ๋วมาก น้ำไหลผ่านได้ แต่ทรายผ่านไม่ได้ นี่คือ "การกรอง" ⏳'
+  }
+];
+
+let saveData = loadSave();
+function loadSave(){
+  try{ const raw = localStorage.getItem('kidsSeparationGame_v1'); if(raw) return JSON.parse(raw); }catch(e){}
+  return {unlocked:1, stars:{}};
+}
+function persist(){ localStorage.setItem('kidsSeparationGame_v1', JSON.stringify(saveData)); }
+
+let curIdx = 0;
+let cur = null;
+let mistakesThisLevel = 0;
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goStart(){ showScreen('screen-start'); }
+function goMap(){ renderMap(); showScreen('screen-map'); }
+
+function renderMap(){
+  const row = document.getElementById('stageRow');
+  row.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const num = i+1;
+    const locked = num > saveData.unlocked;
+    const st = saveData.stars[lv.id]||0;
+    const card = document.createElement('div');
+    card.className = 'stage-card' + (locked?' locked':'');
+    card.style.borderColor = locked ? 'transparent' : `var(--${lv.color})`;
+    card.innerHTML = `
+      <span class="emoji-ic">${lv.emojiIc}</span>
+      <b>${lv.title}</b>
+      <div class="stage-stars">${[1,2,3].map(s=>`<span class="${s<=st?'on':''}">★</span>`).join('')}</div>
+    `;
+    if(!locked) card.onclick = ()=> startLevel(i);
+    row.appendChild(card);
+  });
+}
+
+function renderProgress(){
+  const wrap = document.getElementById('progressDots');
+  wrap.innerHTML='';
+  LEVELS.forEach((lv,i)=>{
+    const d = document.createElement('div');
+    d.className='prog-dot' + (i<curIdx?' done':'') + (i===curIdx?' current':'');
+    wrap.appendChild(d);
+  });
+}
+
+function startLevel(idx){
+  curIdx = idx;
+  cur = JSON.parse(JSON.stringify(LEVELS[idx]));
+  mistakesThisLevel = 0;
+
+  document.getElementById('lvlChip').textContent = 'ด่าน ' + (idx+1) + ' · ' + cur.theme;
+  document.getElementById('lvlTitle').textContent = cur.title;
+  document.getElementById('lvlDesc').textContent = cur.desc;
+  document.getElementById('bubbleText').textContent = 'สังเกตดี ๆ นะ แล้วเลือกเครื่องมือที่ใช่!';
+  document.getElementById('bubbleText').className = 'bubble';
+  renderProgress();
+  renderMix();
+  renderTools();
+  showScreen('screen-level');
+}
+
+function renderMix(){
+  const stage = document.getElementById('mixStage');
+  stage.className = 'mix-stage' + (cur.liquid ? ' liquidbg' : '');
+  stage.innerHTML='';
+  let items=[];
+  cur.items.forEach(it=>{ for(let i=0;i<it.count;i++) items.push(it); });
+  items.sort(()=>Math.random()-0.5);
+  items.forEach(it=>{
+    const el = document.createElement('div');
+    el.className = 'mix-item';
+    el.dataset.id = it.id;
+    const top = it.atBottom ? (78 + Math.random()*14) : (8 + Math.random()*72);
+    const left = 4 + Math.random()*88;
+    el.style.top = top+'%'; el.style.left = left+'%';
+    el.style.setProperty('--r',(Math.random()*30-15)+'deg');
+    if(it.emoji){ el.textContent = it.emoji; }
+    else{
+      el.classList.add(it.shape==='dot'?'dotshape':'sqshape');
+      el.style.width = it.size+'px'; el.style.height = it.size+'px';
+      el.style.background = it.color; el.style.position='absolute';
+    }
+    stage.appendChild(el);
+  });
+  if(cur.liquid){
+    const lbl=document.createElement('div');
+    lbl.style.cssText='position:absolute;bottom:4px;left:10px;font-size:12px;font-weight:700;color:#2f7a99;opacity:.7;';
+    lbl.textContent = '💧 ' + (cur.liquidName||'น้ำ');
+    stage.appendChild(lbl);
+  }
+}
+
+function renderTools(){
+  const row = document.getElementById('toolRow');
+  row.innerHTML='';
+  const shuffled = [...cur.tools].sort(()=>Math.random()-0.5);
+  shuffled.forEach(t=>{
+    const btn = document.createElement('div');
+    btn.className='tool-btn';
+    btn.innerHTML = `<span class="tic">${t.ic}</span><span class="tnm">${t.name}</span>`;
+    btn.onclick = ()=> handleTool(t, btn);
+    row.appendChild(btn);
+  });
+}
+
+function handleTool(t, btnEl){
+  if(t.correct){
+    btnEl.classList.add('picked');
+    document.querySelectorAll('.tool-btn').forEach(b=>b.style.pointerEvents='none');
+    const removeItem = cur.items.find(it=>it.remove);
+    const keepItem = cur.items.find(it=>!it.remove);
+    if(removeItem){
+      document.querySelectorAll(`.mix-item[data-id="${removeItem.id}"]`).forEach(el=>{
+        el.classList.add('gone');
+      });
+    }
+    setTimeout(()=>{
+      if(keepItem){
+        document.querySelectorAll(`.mix-item[data-id="${keepItem.id}"]`).forEach(el=>el.classList.add('happy'));
+      }
+      launchConfetti();
+      setChemi(cur.success, 'ok');
+      finishLevel(true);
+    }, 650);
+  } else {
+    btnEl.classList.add('wrong');
+    setTimeout(()=>btnEl.classList.remove('wrong'),400);
+    mistakesThisLevel++;
+    setChemi(t.msg || 'ลองใหม่นะ ยังไม่ใช่อันนี้!', 'warn');
+  }
+}
+
+function setChemi(text, mood){
+  const el = document.getElementById('bubbleText');
+  el.textContent = text;
+  el.className = 'bubble' + (mood?' '+mood:'');
+}
+
+function launchConfetti(){
+  const emojis = ['🎉','⭐','🎊','✨','🌟'];
+  for(let i=0;i<24;i++){
+    const p = document.createElement('div');
+    p.className='confetti-piece';
+    p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    p.style.left = Math.random()*100+'vw';
+    p.style.animationDuration = (1.6+Math.random()*1.2)+'s';
+    p.style.fontSize = (18+Math.random()*18)+'px';
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 3000);
+  }
+}
+
+function finishLevel(success){
+  let stars = mistakesThisLevel===0 ? 3 : mistakesThisLevel===1 ? 2 : 1;
+  const prev = saveData.stars[cur.id]||0;
+  saveData.stars[cur.id] = Math.max(prev, stars);
+  if(curIdx+2 > saveData.unlocked) saveData.unlocked = Math.min(LEVELS.length, curIdx+2);
+  persist();
+
+  document.getElementById('resultTitle').textContent =
+    stars===3 ? '🎉 เก่งที่สุดเลย!' : stars===2 ? '👏 เก่งมาก!' : '🙂 ผ่านด่านแล้ว!';
+  document.getElementById('resultStars').innerHTML = [1,2,3].map(i=>`<span class="${i<=stars?'on':''}">★</span>`).join('');
+  document.getElementById('resultMsg').textContent = cur.success;
+  const btn = document.getElementById('resultNextBtn');
+  const isLast = curIdx === LEVELS.length-1;
+  btn.textContent = isLast ? '🏆 จบเกม' : 'ด่านต่อไป →';
+  btn.onclick = isLast ? finishGame : nextLevel;
+
+  setTimeout(()=>{
+    document.getElementById('resultOverlay').classList.add('active');
+  }, 500);
+}
+
+function nextLevel(){
+  document.getElementById('resultOverlay').classList.remove('active');
+  if(curIdx+1 < LEVELS.length) startLevel(curIdx+1);
+  else finishGame();
+}
+function finishGame(){
+  document.getElementById('resultOverlay').classList.remove('active');
+  const totalStars = LEVELS.reduce((sum,lv)=>sum+(saveData.stars[lv.id]||0),0);
+  document.getElementById('finalMsg').textContent =
+    'คุณช่วยแยกสารผสมครบทุกด่านแล้ว! เก็บดาวไปทั้งหมด ' + totalStars + ' / ' + (LEVELS.length*3) + ' ดวง เก่งมากจ้า!';
+  launchConfetti();
+  showScreen('screen-final');
+}
+
+/* init */
+renderMap();
+</script>
+</body>
+</html>
